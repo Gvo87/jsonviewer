@@ -29,7 +29,11 @@
             </div>
 
             <div id="viewTab" class="tab-pane">
-                <pre id="formattedOutput"></pre>
+                <div class="tree-toolbar">
+                    <button onclick="expandAll()">Expand all</button>
+                    <button onclick="collapseAll()">Collapse all</button>
+                </div>
+                <div id="treeView"></div>
             </div>
         </div>
     </div>
@@ -57,6 +61,7 @@
                 <ul>
                     <li>Format and validate JSON and NDJSON</li>
                     <li>Minify JSON and NDJSON</li>
+                    <li>Collapsible tree view</li>
                     <li>Load JSON from URL</li>
                     <li>Copy/Paste functionality</li>
                     <li>Secure local processing</li>
@@ -78,7 +83,7 @@
     <script>
         const PLACEHOLDER = 'Paste your JSON here... (Your code is not stored anywhere - processing happens in your browser)';
         const jsonInput = document.getElementById('jsonInput');
-        const formattedOutput = document.getElementById('formattedOutput');
+        const treeView = document.getElementById('treeView');
 
         jsonInput.placeholder = PLACEHOLDER;
 
@@ -94,15 +99,122 @@
             }
         }
 
-        // The View tab always shows the current textarea contents.
-        // textContent (not innerHTML) so string values are never rendered as HTML.
+        function isViewActive() {
+            return document.getElementById('viewTab').classList.contains('active');
+        }
+
+        // The View tab is a collapsible tree built from the current textarea contents.
         function updateView() {
-            formattedOutput.textContent = jsonInput.value;
+            treeView.replaceChildren();
+            const text = jsonInput.value.trim();
+            if (!text) {
+                treeView.append(createElement('p', 'tree-message', 'Nothing to show. Paste JSON in the Text tab.'));
+                return;
+            }
+
+            let parsed;
+            try {
+                parsed = parseInput(text);
+            } catch (error) {
+                treeView.append(createElement('p', 'tree-message tree-error', 'Invalid JSON: ' + error.message));
+                return;
+            }
+
+            const root = createElement('ul', 'tree');
+            if (parsed.multiple) {
+                parsed.values.forEach((value, i) => root.append(createNode(`Record ${i + 1}`, 'record', value, false)));
+            } else {
+                root.append(createNode(null, null, parsed.values[0], true));
+            }
+            treeView.append(root);
+        }
+
+        // Builds DOM with textContent only, so string values are never rendered as HTML.
+        function createElement(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        }
+
+        function describeContainer(value) {
+            if (Array.isArray(value)) {
+                const n = value.length;
+                return n === 0 ? '[]' : `[ ] ${n} ${n === 1 ? 'item' : 'items'}`;
+            }
+            const n = Object.keys(value).length;
+            return n === 0 ? '{}' : `{ } ${n} ${n === 1 ? 'key' : 'keys'}`;
+        }
+
+        // One tree node. Children are built the first time a node is opened,
+        // so large documents stay fast.
+        function createNode(key, keyKind, value, open) {
+            const node = createElement('li', 'node');
+            const row = createElement('div', 'row');
+            node.append(row);
+
+            const isContainer = value !== null && typeof value === 'object';
+            const isArray = Array.isArray(value);
+            const entries = isContainer ? (isArray ? value.map((v, i) => [i, v]) : Object.entries(value)) : [];
+            const hasChildren = entries.length > 0;
+
+            const toggle = hasChildren
+                ? createElement('button', 'toggle')
+                : createElement('span', 'toggle-spacer');
+            row.append(toggle);
+
+            if (key !== null) {
+                const keyClass = keyKind ? 'key key-' + keyKind : 'key';
+                row.append(createElement('span', keyClass, key), createElement('span', 'colon', ': '));
+            }
+
+            if (isContainer) {
+                row.append(createElement('span', 'summary', describeContainer(value)));
+            } else {
+                const type = value === null ? 'null' : typeof value;
+                const text = type === 'string' ? JSON.stringify(value) : String(value);
+                row.append(createElement('span', 'value value-' + type, text));
+            }
+
+            if (hasChildren) {
+                let children = null;
+                node.setOpen = function(isOpen) {
+                    if (isOpen && !children) {
+                        children = createElement('ul', 'children');
+                        entries.forEach(([k, v]) => children.append(createNode(String(k), isArray ? 'index' : null, v, false)));
+                        node.append(children);
+                    }
+                    if (children) children.hidden = !isOpen;
+                    node.classList.toggle('open', isOpen);
+                    toggle.setAttribute('aria-expanded', String(isOpen));
+                    toggle.setAttribute('aria-label', isOpen ? 'Collapse' : 'Expand');
+                };
+                row.classList.add('expandable');
+                row.addEventListener('click', () => node.setOpen(!node.classList.contains('open')));
+                node.setOpen(open);
+            }
+            return node;
+        }
+
+        function expandAll() {
+            const open = node => {
+                if (!node.setOpen) return;
+                node.setOpen(true);
+                node.querySelectorAll(':scope > .children > .node').forEach(open);
+            };
+            treeView.querySelectorAll(':scope > .tree > .node').forEach(open);
+        }
+
+        function collapseAll() {
+            treeView.querySelectorAll('.node.open').forEach(node => node.setOpen(false));
+            // Keep a single root open so its keys stay visible.
+            const roots = treeView.querySelectorAll(':scope > .tree > .node');
+            if (roots.length === 1 && roots[0].setOpen) roots[0].setOpen(true);
         }
 
         function setInput(text) {
             jsonInput.value = text;
-            updateView();
+            if (isViewActive()) updateView();
         }
 
         // Split text into top-level JSON values. Handles NDJSON (one value per line)

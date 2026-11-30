@@ -124,13 +124,136 @@ body {
     background-color: #ccc;
 }
 
-#formattedOutput {
-    height: 100%;
-    margin: 0;
-    padding: 10px;
-    box-sizing: border-box;
-    overflow: auto;
+#viewTab.active {
+    display: flex;
+    flex-direction: column;
 }
+
+.tree-toolbar {
+    padding: 6px 10px;
+    border-bottom: 1px solid #eee;
+    flex: none;
+}
+
+.tree-toolbar button {
+    padding: 4px 10px;
+    margin-right: 4px;
+    cursor: pointer;
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 0.85em;
+}
+
+.tree-toolbar button:hover {
+    background: #e8e8e8;
+}
+
+#treeView {
+    flex: 1;
+    overflow: auto;
+    padding: 8px 10px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tree-message {
+    margin: 0;
+    color: #666;
+    font-family: system-ui, sans-serif;
+}
+
+.tree-error {
+    color: #c62828;
+}
+
+.tree,
+.tree .children {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tree .children {
+    padding-left: 20px;
+    border-left: 1px dotted #ddd;
+    margin-left: 7px;
+}
+
+.tree .row {
+    display: flex;
+    align-items: baseline;
+    border-radius: 3px;
+    padding-right: 4px;
+}
+
+.tree .row.expandable {
+    cursor: pointer;
+}
+
+.tree .row:hover {
+    background: #f2f8f2;
+}
+
+.tree .toggle,
+.tree .toggle-spacer {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-right: 2px;
+}
+
+.tree .toggle {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #666;
+    font-size: 10px;
+}
+
+.tree .toggle::before {
+    content: '\25B6';
+    display: inline-block;
+    transition: transform 0.1s;
+}
+
+.tree .node.open > .row > .toggle::before {
+    transform: rotate(90deg);
+}
+
+.tree .key {
+    color: #881391;
+    white-space: nowrap;
+}
+
+.tree .key-index {
+    color: #888;
+}
+
+.tree .key-record {
+    color: #333;
+    font-weight: bold;
+}
+
+.tree .colon {
+    color: #666;
+    white-space: pre;
+}
+
+.tree .summary {
+    color: #999;
+}
+
+.tree .value {
+    overflow-wrap: anywhere;
+}
+
+.tree .value-string { color: #067d17; }
+.tree .value-number { color: #1750eb; }
+.tree .value-boolean { color: #b5179e; }
+.tree .value-null { color: #888; font-style: italic; }
 
 .modal {
     display: none;

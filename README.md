@@ -10,7 +10,7 @@ A simple, secure, and user-friendly web-based tool for formatting, minifying, va
 - **Minify JSON**: Compress JSON or NDJSON to a compact format.
 - **Copy/Paste Support**: Easily copy or paste JSON data with one click.
 - **Load from URL**: Fetch and load JSON from a public URL (the server must allow cross-origin requests, or the browser blocks it).
-- **Tabbed Interface**: Switch between raw text and formatted view.
+- **Tree View**: Browse your JSON as a collapsible tree, with Expand all / Collapse all.
 - **Secure Local Processing**: Your JSON is never uploaded; everything runs in your browser.
 - **Keyboard Shortcuts**: Press Enter to load a URL and Escape to close dialogs.
 
@@ -30,7 +30,7 @@ A simple, secure, and user-friendly web-based tool for formatting, minifying, va
 - Click **Minify** to compress the data.
 - Use **Copy** and **Paste** buttons for clipboard operations.
 - Click **Load JSON** to fetch data from a URL.
-- Switch between the **Text** tab (editable) and the **View** tab (read-only) to see the current contents.
+- Switch to the **View** tab to browse the JSON as a collapsible tree. Click a row to expand or collapse it, or use **Expand all** / **Collapse all**.
 - NDJSON (one JSON value per line) is detected automatically. Format pretty-prints each record with a blank line between them; Minify turns them back into one record per line.
 - Click **About** for more information and contact details.
 
