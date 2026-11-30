@@ -18,7 +18,9 @@ let selectedNode = null;
 // Search state.
 let searchMatches = [];
 let searchIndex = -1;
-let highlightRegex = null; // global version of the search regex, for <mark>ing text
+let searchedQuery = '';         // the query the current matches and highlights are for
+let keyHighlightRegex = null;   // for <mark>ing keys, shown as-is
+let valueHighlightRegex = null; // for <mark>ing values, shown with JSON escapes
 let currentMatchNode = null;
 
 function switchTab(tabName) {
@@ -95,11 +97,13 @@ function describeContainer(value) {
     return n === 0 ? '{}' : `{ } ${n} ${n === 1 ? 'key' : 'keys'}`;
 }
 
-// A span whose text the search can highlight. `wrap` is put around the text
+// A span whose text the search can highlight. `isValue` picks the value highlighter,
+// which also finds the escaped form of the query. `wrap` is put around the text
 // without being searched (the quotes around strings).
-function createSearchableSpan(className, text, wrap = '') {
+function createSearchableSpan(className, text, isValue, wrap = '') {
     const span = createElement('span', className + ' searchable');
     span.searchText = text;
+    span.isValue = isValue;
     span.wrapText = wrap;
     renderHighlights(span);
     return span;
@@ -107,10 +111,11 @@ function createSearchableSpan(className, text, wrap = '') {
 
 function renderHighlights(span) {
     const text = span.searchText;
+    const regex = span.isValue ? valueHighlightRegex : keyHighlightRegex;
     const parts = [];
     let last = 0;
-    if (highlightRegex) {
-        for (const match of text.matchAll(highlightRegex)) {
+    if (regex) {
+        for (const match of text.matchAll(regex)) {
             if (match.index > last) parts.push(document.createTextNode(text.slice(last, match.index)));
             parts.push(createElement('mark', null, match[0]));
             last = match.index + match[0].length;
@@ -145,7 +150,7 @@ function createNode(key, keyKind, value, open, path, record) {
         // Object keys are searchable; array indexes and record labels are not.
         const keySpan = keyKind
             ? createElement('span', 'key key-' + keyKind, key)
-            : createSearchableSpan('key', key);
+            : createSearchableSpan('key', key, false);
         row.append(keySpan, createElement('span', 'colon', ': '));
     }
 
@@ -153,7 +158,7 @@ function createNode(key, keyKind, value, open, path, record) {
         row.append(createElement('span', 'summary', describeContainer(value)));
     } else {
         const type = value === null ? 'null' : typeof value;
-        row.append(createSearchableSpan('value value-' + type, searchableValueText(value), type === 'string' ? '"' : ''));
+        row.append(createSearchableSpan('value value-' + type, displayValueText(value), true, type === 'string' ? '"' : ''));
     }
 
     if (hasChildren) {
@@ -183,9 +188,17 @@ function createNode(key, keyKind, value, open, path, record) {
         node.setOpen(open);
     }
 
-    row.addEventListener('click', () => {
+    // The arrow always toggles. Elsewhere on the row, a click selects the node and opens it
+    // if it's closed; it only closes an open node that was already selected, so selecting
+    // a node (to copy its path or value) never collapses it.
+    row.addEventListener('click', event => {
+        const wasSelected = selectedNode === node;
         selectNode(node);
-        if (node.setOpen) node.setOpen(!node.classList.contains('open'));
+        if (!node.setOpen) return;
+        const isOpen = node.classList.contains('open');
+        if (event.target.closest('.toggle') || !isOpen || wasSelected) {
+            node.setOpen(!isOpen);
+        }
     });
     return node;
 }
@@ -266,7 +279,9 @@ function copySelectedValue(button) {
 // Re-runs the current query against the current tree and jumps to the first match.
 function runSearch() {
     const query = searchInput.value;
-    highlightRegex = createSearchRegex(query, 'gi');
+    searchedQuery = query;
+    keyHighlightRegex = createSearchRegex(query, 'gi');
+    valueHighlightRegex = createDisplayHighlightRegex(query);
     searchMatches = findMatches(treeValues, query);
     treeView.querySelectorAll('.searchable').forEach(renderHighlights);
     setCurrentMatch(null);
@@ -320,7 +335,7 @@ searchInput.addEventListener('keydown', e => {
         e.preventDefault();
         clearTimeout(searchTimer);
         // Catch up on a query typed less than 150ms ago before moving.
-        if (createSearchRegex(searchInput.value, 'gi')?.source !== highlightRegex?.source) {
+        if (searchInput.value !== searchedQuery) {
             runSearch();
         } else {
             goToMatch(searchIndex + (e.shiftKey ? -1 : 1));

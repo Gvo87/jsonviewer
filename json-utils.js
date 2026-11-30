@@ -68,31 +68,49 @@ function parseInput(text) {
     }
 }
 
-// JSONPath for a list of keys: array indexes are numbers, object keys are strings.
-// ['users', 3, 'first name'] -> $.users[3]["first name"]
+// JSONPath (RFC 9535) for a list of keys: array indexes are numbers, object keys are strings.
+// Dot form only for plain names; anything else, including keys with "$" like "$ref", is quoted.
+// ['users', 3, 'first name', '$ref'] -> $.users[3]["first name"]["$ref"]
 function formatPath(path) {
     return '$' + path.map(key => {
         if (typeof key === 'number') return `[${key}]`;
-        if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)) return '.' + key;
+        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) return '.' + key;
         return `[${JSON.stringify(key)}]`;
     }).join('');
 }
 
-// The text search looks at for a primitive value: what the tree shows, without
-// the quotes around strings. Containers have no searchable text of their own.
-function searchableValueText(value) {
+// How the tree shows a primitive value, without the quotes around strings:
+// strings keep their JSON escapes (\n, \", \\). Containers have no text of their own.
+function displayValueText(value) {
     if (value !== null && typeof value === 'object') return null;
     if (typeof value === 'string') return JSON.stringify(value).slice(1, -1);
     return String(value);
 }
 
+function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // Case-insensitive literal match (no regex syntax). Returns null for an empty query.
 function createSearchRegex(query, flags = 'i') {
     if (!query) return null;
-    return new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
+    return new RegExp(escapeRegExp(query), flags);
+}
+
+// For highlighting value text as the tree shows it. A value matches if its real text
+// or its displayed (escaped) text contains the query, so the highlight looks for both
+// the query as typed and the query as it appears once escaped: C:\temp -> C:\\temp.
+function createDisplayHighlightRegex(query) {
+    if (!query) return null;
+    const forms = [...new Set([JSON.stringify(query).slice(1, -1), query])]
+        .sort((a, b) => b.length - a.length)
+        .map(escapeRegExp);
+    return new RegExp(forms.join('|'), 'gi');
 }
 
 // Every node whose object key or primitive value contains the query, in document order.
+// Strings match on their real text (what Copy value gives) or on the escaped text the
+// tree shows, so both C:\temp and C:\\temp find "C:\\temp".
 // Array indexes are not matched, so searching "1" doesn't hit every second item.
 // Each match is { record, path }, where record is the index of the top-level value.
 function findMatches(values, query) {
@@ -100,10 +118,15 @@ function findMatches(values, query) {
     const matches = [];
     if (!regex) return matches;
 
+    const valueMatches = value => {
+        if (value !== null && typeof value === 'object') return false;
+        if (typeof value === 'string') return regex.test(value) || regex.test(displayValueText(value));
+        return regex.test(String(value));
+    };
+
     const walk = (value, path, record, key) => {
         const keyMatches = typeof key === 'string' && regex.test(key);
-        const text = searchableValueText(value);
-        if (keyMatches || (text !== null && regex.test(text))) {
+        if (keyMatches || valueMatches(value)) {
             matches.push({ record, path });
         }
         if (Array.isArray(value)) {
@@ -118,5 +141,8 @@ function findMatches(values, query) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { splitJSONValues, parseInput, formatPath, searchableValueText, createSearchRegex, findMatches };
+    module.exports = {
+        splitJSONValues, parseInput, formatPath, displayValueText,
+        createSearchRegex, createDisplayHighlightRegex, findMatches,
+    };
 }

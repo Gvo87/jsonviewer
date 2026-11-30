@@ -32,8 +32,8 @@ A simple, secure, and user-friendly web-based tool for formatting, minifying, va
 - Click **Minify** to compress the data.
 - Use **Copy** and **Paste** buttons for clipboard operations.
 - Click **Load JSON** to fetch data from a URL.
-- Switch to the **View** tab to browse the JSON as a collapsible tree. Click a row to expand or collapse it, or use **Expand all** / **Collapse all**.
-- Type in the search box on the **View** tab to find keys and values. Matches are highlighted, the tree opens to show each one, and the ▲ / ▼ buttons (or Shift+Enter / Enter) move between them. The search ignores case and doesn't match array indexes.
+- Switch to the **View** tab to browse the JSON as a collapsible tree. Click the ▶ arrow to expand or collapse a row, or use **Expand all** / **Collapse all**. Clicking elsewhere on a row selects it and opens it if it's closed; click a selected row again to close it.
+- Type in the search box on the **View** tab to find keys and values. Matches are highlighted, the tree opens to show each one, and the ▲ / ▼ buttons (or Shift+Enter / Enter) move between them. The search ignores case and doesn't match array indexes. Text with backslashes or quotes can be searched as it really is (`C:\temp`) or as the tree shows it (`C:\\temp`).
 - Click any row to show its path at the bottom of the **View** tab. **Copy path** copies the JSONPath; **Copy value** copies the value (strings as plain text, everything else as JSON).
 - NDJSON (one JSON value per line) is detected automatically. Format pretty-prints each record with a blank line between them; Minify turns them back into one record per line.
 - Click **About** for more information and contact details.

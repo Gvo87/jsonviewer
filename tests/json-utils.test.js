@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-    splitJSONValues, parseInput, formatPath, searchableValueText, findMatches,
+    splitJSONValues, parseInput, formatPath, displayValueText, createDisplayHighlightRegex, findMatches,
 } = require('../json-utils.js');
 
 test('parseInput reads one pretty-printed value as a single document', () => {
@@ -39,15 +39,20 @@ test('splitJSONValues ignores brackets and escaped quotes inside strings', () =>
 test('formatPath writes JSONPath with dot, index and quoted-key segments', () => {
     assert.equal(formatPath([]), '$');
     assert.equal(formatPath(['users', 3, 'tags', 0]), '$.users[3].tags[0]');
-    assert.equal(formatPath(['first name', 'a"b', '1st', '$ok']), '$["first name"]["a\\"b"]["1st"].$ok');
+    assert.equal(formatPath(['first name', 'a"b', '1st', '_ok']), '$["first name"]["a\\"b"]["1st"]._ok');
 });
 
-test('searchableValueText matches what the tree shows, without string quotes', () => {
-    assert.equal(searchableValueText('say "hi"\n'), 'say \\"hi\\"\\n');
-    assert.equal(searchableValueText(1.5), '1.5');
-    assert.equal(searchableValueText(false), 'false');
-    assert.equal(searchableValueText(null), 'null');
-    assert.equal(searchableValueText({ a: 1 }), null);
+test('formatPath quotes keys containing $, which RFC 9535 dot notation does not allow', () => {
+    assert.equal(formatPath(['definitions', '$ref']), '$.definitions["$ref"]');
+    assert.equal(formatPath(['a$b', '$']), '$["a$b"]["$"]');
+});
+
+test('displayValueText is what the tree shows, without string quotes', () => {
+    assert.equal(displayValueText('say "hi"\n'), 'say \\"hi\\"\\n');
+    assert.equal(displayValueText(1.5), '1.5');
+    assert.equal(displayValueText(false), 'false');
+    assert.equal(displayValueText(null), 'null');
+    assert.equal(displayValueText({ a: 1 }), null);
 });
 
 test('findMatches finds keys and values case-insensitively, in document order', () => {
@@ -81,4 +86,24 @@ test('findMatches treats regex characters literally and tracks NDJSON records', 
 
 test('findMatches returns nothing for an empty query', () => {
     assert.deepEqual(findMatches([{ a: 1 }], ''), []);
+});
+
+// String.raw keeps backslashes literal: String.raw`C:\temp` is C, :, backslash, t, e, m, p.
+test('findMatches finds strings by their real text and by the escaped text the tree shows', () => {
+    const doc = { path: String.raw`C:\temp`, quote: 'say "hi"', multi: 'line1\nline2' };
+    // Real text, as typed or as given by Copy value
+    assert.deepEqual(findMatches([doc], String.raw`C:\temp`), [{ record: 0, path: ['path'] }]);
+    assert.deepEqual(findMatches([doc], 'say "hi"'), [{ record: 0, path: ['quote'] }]);
+    // Escaped text, as shown in the tree
+    assert.deepEqual(findMatches([doc], String.raw`C:\\temp`), [{ record: 0, path: ['path'] }]);
+    assert.deepEqual(findMatches([doc], String.raw`say \"hi\"`), [{ record: 0, path: ['quote'] }]);
+    assert.deepEqual(findMatches([doc], String.raw`line1\nline2`), [{ record: 0, path: ['multi'] }]);
+});
+
+test('createDisplayHighlightRegex finds both forms of the query in displayed text', () => {
+    const shown = displayValueText(String.raw`C:\temp and C:\temp`);
+    assert.equal(shown, String.raw`C:\\temp and C:\\temp`);
+    assert.deepEqual(shown.match(createDisplayHighlightRegex(String.raw`c:\TEMP`)), [String.raw`C:\\temp`, String.raw`C:\\temp`]);
+    assert.deepEqual(String.raw`say \"hi\"`.match(createDisplayHighlightRegex('"hi"')), [String.raw`\"hi\"`]);
+    assert.equal(createDisplayHighlightRegex(''), null);
 });
