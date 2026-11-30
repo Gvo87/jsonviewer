@@ -64,8 +64,8 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 ## Contact
 
-- **Email**: [gg_gevorg@mail.ru](mailto:gg_gevorg@mail.ru)
-- **GitHub**: [github.com/yourusername](https://github.com/yourusername)
+- **Email**: [gevorg.gevorgyan1@gmail.com](mailto:gevorg.gevorgyan1@gmail.com)
+- **GitHub**: [github.com/yourusername](https://github.com/Gvo87)
 
 ---
 
