@@ -167,6 +167,12 @@ body {
     box-sizing: border-box;
 }
 
+.modal-note {
+    margin: 0;
+    font-size: 0.85em;
+    color: #666;
+}
+
 .modal-buttons {
     text-align: right;
     margin-top: 20px;

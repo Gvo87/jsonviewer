@@ -9,10 +9,10 @@ A simple, secure, and user-friendly web-based tool for formatting, minifying, va
 - **Format and Validate JSON**: Beautify and validate your JSON or NDJSON instantly.
 - **Minify JSON**: Compress JSON or NDJSON to a compact format.
 - **Copy/Paste Support**: Easily copy or paste JSON data with one click.
-- **Load from URL**: Fetch and load JSON from any public URL.
+- **Load from URL**: Fetch and load JSON from a public URL (the server must allow cross-origin requests, or the browser blocks it).
 - **Tabbed Interface**: Switch between raw text and formatted view.
-- **Secure Local Processing**: No data is sent to any server; everything runs in your browser.
-- **Keyboard Shortcuts**: Modal dialogs support Enter/Escape for quick actions.
+- **Secure Local Processing**: Your JSON is never uploaded; everything runs in your browser.
+- **Keyboard Shortcuts**: Press Enter to load a URL and Escape to close dialogs.
 
 ---
 
@@ -30,7 +30,8 @@ A simple, secure, and user-friendly web-based tool for formatting, minifying, va
 - Click **Minify** to compress the data.
 - Use **Copy** and **Paste** buttons for clipboard operations.
 - Click **Load JSON** to fetch data from a URL.
-- Switch between **Text** and **View** tabs to see raw or formatted output.
+- Switch between the **Text** tab (editable) and the **View** tab (read-only) to see the current contents.
+- NDJSON (one JSON value per line) is detected automatically. Format pretty-prints each record with a blank line between them; Minify turns them back into one record per line.
 - Click **About** for more information and contact details.
 
 ---
@@ -44,7 +45,7 @@ A simple, secure, and user-friendly web-based tool for formatting, minifying, va
 
 ## Security & Privacy
 
-- **All processing is local**: No data is sent to any server.
+- **All processing is local**: Your JSON is never sent anywhere. The only network request is the one you make with **Load JSON**.
 - **Clipboard access**: Uses browser APIs for copy/paste. Permissions may be required.
 - **No tracking or analytics**: This tool does not collect or store any user data.
 
@@ -65,7 +66,7 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 ## Contact
 
 - **Email**: [gevorg.gevorgyan1@gmail.com](mailto:gevorg.gevorgyan1@gmail.com)
-- **GitHub**: [github.com/yourusername](https://github.com/Gvo87)
+- **GitHub**: [github.com/Gvo87/jsonviewer](https://github.com/Gvo87/jsonviewer)
 
 ---
 
