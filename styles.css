@@ -132,11 +132,15 @@ body {
     padding: 6px 10px;
     border-bottom: 1px solid #eee;
     flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 4px;
 }
 
-.tree-toolbar button {
+.tree-toolbar button,
+.path-bar button {
     padding: 4px 10px;
-    margin-right: 4px;
     cursor: pointer;
     background: #f5f5f5;
     border: 1px solid #ccc;
@@ -144,8 +148,91 @@ body {
     font-size: 0.85em;
 }
 
-.tree-toolbar button:hover {
+.tree-toolbar button:hover:not(:disabled),
+.path-bar button:hover:not(:disabled) {
     background: #e8e8e8;
+}
+
+.tree-toolbar button:disabled,
+.path-bar button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.tree-toolbar,
+.path-bar {
+    font-family: system-ui, sans-serif;
+}
+
+.tree-search {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.tree-search input {
+    width: 220px;
+    max-width: 50vw;
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+
+.tree-search input:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+}
+
+.tree-search button {
+    padding: 4px 8px;
+    font-size: 0.7em;
+}
+
+.search-count {
+    min-width: 5.5em;
+    text-align: right;
+    color: #666;
+    font-size: 0.85em;
+    white-space: nowrap;
+}
+
+.path-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-top: 1px solid #ddd;
+    background: #f7f7f7;
+}
+
+.path-bar[hidden] {
+    display: none;
+}
+
+.path-record {
+    color: #333;
+    font-weight: bold;
+    font-size: 0.85em;
+    white-space: nowrap;
+}
+
+.path-record:empty {
+    display: none;
+}
+
+.path-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 13px;
+    color: #333;
 }
 
 #treeView {
@@ -191,8 +278,30 @@ body {
     cursor: pointer;
 }
 
+.tree .row {
+    cursor: pointer;
+}
+
 .tree .row:hover {
     background: #f2f8f2;
+}
+
+.tree .row.selected {
+    background: #e2f0e2;
+}
+
+.tree .row.current-match {
+    box-shadow: inset 2px 0 0 #f57c00;
+}
+
+.tree mark {
+    background: #fff176;
+    color: inherit;
+    border-radius: 2px;
+}
+
+.tree .row.current-match mark {
+    background: #ffb74d;
 }
 
 .tree .toggle,
