@@ -65,7 +65,7 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 ## Contact
 
-- **Email**: [gg_gevorg@mail.ru](mailto:gg_gevorg@mail.ru)
+- **Email**: [gevorg.gevorgyan1@gmail.com](mailto:gevorg.gevorgyan1@gmail.com)
 - **GitHub**: [github.com/Gvo87/jsonviewer](https://github.com/Gvo87/jsonviewer)
 
 ---
